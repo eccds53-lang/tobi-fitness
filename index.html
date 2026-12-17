@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090d0b">
+<title>TOBI FITNESS</title>
+<style>
+:root{--bg:#090d0b;--panel:#151d18;--green:#b5ff36;--muted:#91a08f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:24px 18px 12px}
+h1{color:var(--green);font-size:27px;margin:0}
+header p{color:var(--muted);margin:7px 0}
+main{padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111813;border-top:1px solid #29342b;display:flex;justify-content:space-around;padding:12px 3px}
+nav button{background:none;color:#aab5a8;border:0;font-size:12px}
+nav button.active{color:var(--green)}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);border:1px solid #273329;border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:19px;margin:0 0 14px}
+h3{margin:8px 0;color:var(--green)}
+.big{font-size:36px;font-weight:bold;color:var(--green)}
+button.action{background:var(--green);color:#10150c;border:0;border-radius:10px;padding:12px 15px;font-weight:bold;margin:5px 3px 5px 0}
+button.secondary{background:#29352b;color:white;border:1px solid #465346;border-radius:10px;padding:11px;margin:4px 2px}
+input,select{background:#0b100d;color:white;border:1px solid #405044;border-radius:9px;padding:12px;width:100%;margin:5px 0}
+label{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.small{font-size:13px;color:var(--muted)}
+.item{padding:10px 0;border-bottom:1px solid #303b32}
+#map{height:190px;background:#1a241d;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#aab5a8;text-align:center;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>TOBI FITNESS ⚡</h1>
+<p>SUPERA TUS LÍMITES · NO EXCUSES</p>
+</header>
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>BIENVENIDO</h2>
+<p>Hoy es un buen día para superarte.</p>
+<div class="row">
+<div><div class="big" id="total">0</div><span class="small">Entrenamientos</span></div>
+<div><div class="big" id="distance">0</div><span class="small">Km registrados</span></div>
+</div>
+</div>
+<div class="card">
+<h2>ACCESO RÁPIDO</h2>
+<button class="action" onclick="show('gym')">💪 Gimnasio</button>
+<button class="action" onclick="show('run')">🏃 Running</button>
+</div>
+<div class="card"><h2>ÚLTIMOS ENTRENAMIENTOS</h2><div id="recent">Todavía no tienes entrenamientos.</div></div>
+</section>
+
+<section id="gym">
+<div class="card">
+<h2>ENTRENAMIENTO DE GIMNASIO</h2>
+<label>Nombre de la sesión</label>
+<input id="session" placeholder="Ej. Pecho y tríceps">
+<label>Grupo muscular</label>
+<select id="muscle">
+<option>Pecho</option><option>Espalda</option><option>Bíceps</option>
+<option>Tríceps</option><option>Hombros</option><option>Piernas</option>
+<option>Glúteos</option><option>Gemelos</option><option>Abdominales</option>
+<option>Lumbar</option><option>Movilidad</option><option>Cardio</option>
+</select>
+<label>Ejercicio</label>
+<input id="exercise" placeholder="Ej. Press banca">
+<div class="row">
+<div><label>Series</label><input id="sets" type="number" min="1" value="4"></div>
+<div><label>Repeticiones</label><input id="reps" type="number" min="1" value="10"></div>
+<div><label>Peso (kg)</label><input id="weight" type="number" min="0" step=".5" value="20"></div>
+</div>
+<button class="action" onclick="addExercise()">Añadir ejercicio</button>
+<div id="exerciseList"></div>
+<button class="action" onclick="saveGym()">GUARDAR ENTRENAMIENTO</button>
+</div>
+</section>
+
+<section id="run">
+<div class="card">
+<h2>RUNNING GPS</h2>
+<div class="big" id="clock">00:00:00</div>
+<div class="row">
+<div><div class="big" id="km">0.00</div><span class="small">Kilómetros</span></div>
+<div><div class="big" id="pace">--:--</div><span class="small">Ritmo min/km</span></div>
+</div>
+<div id="map">El recorrido GPS aparecerá aquí.<br>Permite el acceso a tu ubicación.</div>
+<button class="action" id="start" onclick="startRun()">INICIAR</button>
+<button class="secondary" onclick="lap()">MARCAR VUELTA</button>
+<button class="secondary" onclick="stopRun()">FINALIZAR</button>
+<div id="laps"></div>
+</div>
+<div class="card">
+<h2>TIPO DE ENTRENAMIENTO</h2>
+<select id="runType">
+<option>Running libre</option><option>Series de 400 m</option>
+<option>Series de 800 m</option><option>Series de 1 km</option>
+<option>Series de 2 km</option><option>Fartlek</option><option>Cuestas</option>
+</select>
+<p class="small">Las vueltas manuales guardan el tiempo y la distancia acumulada de cada tramo.</p>
+</div>
+</section>
+
+<section id="calendar">
+<div class="card">
+<h2>PLANIFICACIÓN</h2>
+<label>Fecha</label><input id="planDate" type="date">
+<label>Actividad</label>
+<select id="planType"><option>Gimnasio</option><option>Running</option><option>Descanso</option><option>Movilidad</option></select>
+<input id="planNote" placeholder="Ej. Pierna / 5 km suaves">
+<button class="action" onclick="addPlan()">AÑADIR AL CALENDARIO</button>
+<div id="plans"></div>
+</div>
+</section>
+
+<section id="records">
+<div class="card">
+<h2>HISTORIAL Y RÉCORDS</h2>
+<div id="history"></div>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">⌂<br>Inicio</button>
+<button onclick="show('gym',this)">💪<br>Gimnasio</button>
+<button onclick="show('run',this)">🏃<br>Running</button>
+<button onclick="show('calendar',this)">▦<br>Agenda</button>
+<button onclick="show('records',this)">🏆<br>Récords</button>
+</nav>
+
+<script>
+const getData=()=>JSON.parse(localStorage.getItem('tobiData')||'{"workouts":[],"plans":[],"exercises":[]}');
+let data=getData();
+function save(){localStorage.setItem('tobiData',JSON.stringify(data));render()}
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+function addExercise(){
+let name=document.getElementById('exercise').value.trim();
+if(!name)return alert('Escribe el ejercicio');
+data.exercises.push({name,muscle:muscle.value,sets:sets.value,reps:reps.value,weight:weight.value});
+document.getElementById('exercise').value='';
+save();
+}
+function saveGym(){
+if(!data.exercises.length)return alert('Añade algún ejercicio primero');
+data.workouts.unshift({type:'Gimnasio',name:session.value||'Entrenamiento',date:new Date().toLocaleString('es-ES'),exercises:[...data.exercises]});
+data.exercises=[];save();alert('¡Entrenamiento guardado!');
+}
+function addPlan(){
+if(!planDate.value)return alert('Elige una fecha');
+data.plans.push({date:planDate.value,type:planType.value,note:planNote.value});
+save();planNote.value='';
+}
+let timer=null,started=0,elapsed=0,distance=0,last=null,watch=null,points=[],laps=[];
+function fmt(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),v=Math.floor(s%60);return [h,m,v].map(x=>String(x).padStart(2,'0')).join(':')}
+function tick(){document.getElementById('clock').textContent=fmt(elapsed+Math.floor((Date.now()-started)/1000));}
+function startRun(){
+if(timer)return;
+started=Date.now();timer=setInterval(tick,500);
+if(navigator.geolocation){
+watch=navigator.geolocation.watchPosition(pos=>{
+let p=pos.coords;
+if(last){
+let d=distanceBetween(last.latitude,last.longitude,p.latitude,p.longitude);
+if(d<0.2&&p.accuracy<50)distance+=d;
+}
+last=p;points.push([p.latitude,p.longitude]);
+document.getElementById('map').textContent='GPS activo · '+points.length+' posiciones registradas';
+document.getElementById('km').textContent=distance.toFixed(2);
+let secs=elapsed+(Date.now()-started)/1000;
+document.getElementById('pace').textContent=distance>0?(secs/60/distance).toFixed(1)+' min/km':'--:--';
+},e=>alert('No se pudo acceder al GPS. Comprueba los permisos y usa HTTPS.'),{enableHighAccuracy:true,maximumAge:1000});
+}else alert('Este navegador no admite GPS');
+}
+}
+function distanceBetween(a,b,c,d){
+const R=6371,rad=x=>x*Math.PI/180;
+let x=rad(c-a),y=rad(d-b);
+let z=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;
+return 2*R*Math.atan2(Math.sqrt(z),Math.sqrt(1-z));
+}
+function lap(){
+let t=elapsed+(timer?(Date.now()-started)/1000:0);
+laps.push({time:fmt(t),km:distance.toFixed(2)});
+document.getElementById('laps').innerHTML=laps.map((l,i)=>`<div class="item">Vuelta ${i+1} · ${l.time} · ${l.km} km</div>`).join('');
+}
+function stopRun(){
+if(!timer)return alert('No hay carrera activa');
+elapsed+=Math.floor((Date.now()-started)/1000);clearInterval(timer);timer=null;
+if(watch!==null)navigator.geolocation.clearWatch(watch);
+data.workouts.unshift({type:'Running',name:runType.value,date:new Date().toLocaleString('es-ES'),km:distance.toFixed(2),time:fmt(elapsed),laps:[...laps]});
+save();alert('¡Carrera guardada!');
+elapsed=0;distance=0;last=null;points=[];laps=[];
+document.getElementById('clock').textContent='00:00:00';
+document.getElementById('km').textContent='0.00';
+document.getElementById('pace').textContent='--:--';
+document.getElementById('laps').innerHTML='';
+}
+function render(){
+document.getElementById('total').textContent=data.workouts.length;
+document.getElementById('distance').textContent=data.workouts.filter(w=>w.type==='Running').reduce((a,w)=>a+Number(w.km||0),0).toFixed(1);
+document.getElementById('recent').innerHTML=data.workouts.slice(0,4).map(w=>`<div class="item">${w.type} · ${w.name} <span class="small">${w.date}</span></div>`).join('')||'Todavía no tienes entrenamientos.';
+document.getElementById('exerciseList').innerHTML=data.exercises.map(e=>`<div class="item">${e.name} · ${e.sets}×${e.reps} · ${e.weight} kg</div>`).join('');
+document.getElementById('plans').innerHTML=data.plans.map(p=>`<div class="item">${p.date} · ${p.type} · ${p.note}</div>`).join('');
+document.getElementById('history').innerHTML=data.workouts.map(w=>`<div class="item"><b>${w.type}: ${w.name}</b><br><span class="small">${w.date}</span>${w.km?`<br>${w.km} km · ${w.time}`:''}${w.exercises?'<br>'+w.exercises.map(e=>e.name+' '+e.sets+'×'+e.reps+' · '+e.weight+'kg').join(', '):''}</div>`).join('')||'Todavía no hay registros.';
+}
+render();
+</script>
+</body>
+</html>
